@@ -30,7 +30,7 @@ export const site = {
 export const routes = [
   { href: "/", label: "Inicio" },
   { href: "/services", label: "Servicios" },
-  { href: "/#gema", label: "GEMA" },
+  { href: "/gema", label: "GEMA" },
   { href: "/about", label: "Nosotros" },
 ] as const;
 

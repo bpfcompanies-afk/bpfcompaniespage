@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "../components/Navbar";
 import WhatsAppBtn from "../components/WhatsAppBtn";
 import Footer from "../components/Footer";
+import ScrollReveal from "../components/ScrollReveal";
 import { site } from "../config/site";
 
 const geistSans = Geist({
@@ -45,6 +46,7 @@ export default function RootLayout({
         {children}
         <WhatsAppBtn />
         <Footer />
+        <ScrollReveal />
       </body>
     </html>
   );

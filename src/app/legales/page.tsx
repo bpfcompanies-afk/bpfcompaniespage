@@ -1,122 +1,94 @@
-'use client';
-import React from 'react';
-import Link from 'next/link';
-import { 
-  FileValidationIcon, 
-  Shield02Icon, 
-  CopyrightIcon, 
-  Gps01Icon, 
-  Download01Icon,
-  ArrowLeft01Icon
-} from 'hugeicons-react';
+import type { Metadata } from "next";
+import fs from "node:fs";
+import path from "node:path";
+import Link from "next/link";
+import { ArrowDown } from "lucide-react";
+import PageHero from "@/src/components/PageHero";
+
+export const metadata: Metadata = {
+  title: "Legales",
+  description: "Términos y condiciones, política de tratamiento de datos, cookies y acuerdo de confidencialidad de BpfCompanies.",
+};
 
 const legalDocs = [
   {
-    id: 'terminos',
-    title: 'Términos y Condiciones',
-    description: 'Reglas generales de uso, derechos y responsabilidades al utilizar nuestra plataforma.',
-    fileUrl: '/docs/TÉRMINOS Y CONDICIONES - BPFCompanies.pdf', // Ruta a tu archivo real
-    icon: FileValidationIcon,
-    color: 'text-blue-500',
-    bg: 'bg-blue-50'
+    title: "Términos y condiciones",
+    description: "Reglas de uso, derechos y responsabilidades al usar nuestros servicios.",
+    file: "TÉRMINOS Y CONDICIONES - BPFCompanies.pdf",
   },
   {
-    id: 'privacidad',
-    title: 'Política de Privacidad',
-    description: 'Cómo recopilamos, usamos y protegemos tus datos personales según la normativa vigente.',
-    fileUrl: '/docs/ACUERDO GENERAL DE CONFIDENCIALIDAD - BPFCompanies.pdf',
-    icon: Shield02Icon,
-    color: 'text-emerald-500',
-    bg: 'bg-emerald-50'
+    title: "Política de tratamiento de datos personales",
+    description: "Cómo recopilamos, usamos y protegemos tus datos, conforme a la Ley 1581 de 2012.",
+    file: "POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES - BPFCompanies.pdf",
   },
   {
-    id: 'cookies',
-    title: 'Política de Cookies',
-    description: 'Detalle sobre las cookies que utilizamos para mejorar tu experiencia de navegación.',
-    fileUrl: '/docs/POLÍTICA DE COOKIES - BPFCompanies.pdf',
-    icon: Gps01Icon,
-    color: 'text-amber-500',
-    bg: 'bg-amber-50'
+    title: "Política de cookies",
+    description: "Qué cookies usamos y para qué.",
+    file: "POLÍTICA DE COOKIES - BPFCompanies.pdf",
   },
   {
-    id: 'DPA',
-    title: 'Acuerdo de Procesamiento de Datos (DPA)',
-    description: 'Establece responsabilidades sobre el procesamiento seguro de datos.',
-    fileUrl: '/docs/POLÍTICA DE TRATAMIENTO DE DATOS PERSONALES - BPFCompanies.pdf',
-    icon: CopyrightIcon,
-    color: 'text-purple-500',
-    bg: 'bg-purple-50'
-  }
+    title: "Acuerdo general de confidencialidad",
+    description: "Nuestro compromiso de confidencialidad (NDA) con la información de clientes y proyectos.",
+    file: "ACUERDO GENERAL DE CONFIDENCIALIDAD - BPFCompanies.pdf",
+  },
 ];
+
+function fileSize(file: string): string | null {
+  try {
+    const bytes = fs.statSync(path.join(process.cwd(), "public", "docs", file)).size;
+    return `${Math.round(bytes / 1024)} KB`;
+  } catch {
+    return null;
+  }
+}
 
 export default function LegalPage() {
   return (
-    <div className="min-h-screen bg-gray-50/50 py-20 px-4 md:px-8 font-sans">
-      
-      {/* --- HEADER --- */}
-      <div className="max-w-5xl mx-auto mb-16 text-center">
-        <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
-          Centro Legal y <span className="text-transparent bg-clip-text bg-blue-600">Transparencia</span>
-        </h1>
-        <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-          Accede y descarga toda la documentación legal relacionada con el uso de nuestros servicios.
-        </p>
-      </div>
+    <main>
+      <PageHero
+        eyebrow="Legales"
+        title="Transparencia, también en la letra pequeña."
+        intro="Descarga la documentación legal que rige el uso de nuestros servicios y el tratamiento de tu información."
+      />
 
-      {/* --- GRID DE TARJETAS --- */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-        {legalDocs.map((doc) => (
-          <div 
-            key={doc.id}
-            className="group bg-white rounded-2xl border border-gray-100 p-6 md:p-8 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden"
-          >
-            {/* Decoración de fondo sutil */}
-            <div className={`absolute top-0 right-0 w-24 h-24 rounded-bl-full opacity-10 ${doc.bg} transition-transform group-hover:scale-150 duration-500`} />
+      <section className="bg-paper text-ink">
+        <div className="mx-auto max-w-7xl px-5 py-28 sm:px-8 md:py-40">
+          <ul className="border-t border-ink">
+            {legalDocs.map((doc, i) => {
+              const size = fileSize(doc.file);
+              return (
+                <li key={doc.file} data-reveal>
+                  <a
+                    href={`/docs/${encodeURIComponent(doc.file)}`}
+                    download
+                    className="group grid grid-cols-[auto_1fr_auto] items-center gap-6 border-b border-ink py-8 md:grid-cols-12"
+                  >
+                    <span className="font-mono text-xs text-neutral-500 md:col-span-1">0{i + 1}</span>
+                    <span className="md:col-span-8">
+                      <span className="block text-2xl font-semibold tracking-tight md:text-3xl">{doc.title}</span>
+                      <span className="mt-2 block text-neutral-600">{doc.description}</span>
+                    </span>
+                    <span className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] md:col-span-3 md:justify-self-end">
+                      <span className="hidden sm:inline">PDF{size ? ` · ${size}` : ""}</span>
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-ink transition-colors group-hover:bg-ink group-hover:text-paper">
+                        <ArrowDown className="h-4 w-4" />
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-            <div className="relative z-10 flex flex-col h-full">
-              {/* Icono */}
-              <div className={`w-14 h-14 rounded-xl ${doc.bg} ${doc.color} flex items-center justify-center mb-6 shadow-sm group-hover:shadow-md transition-shadow`}>
-                <doc.icon size={28} strokeWidth={1.5} />
-              </div>
-
-              {/* Contenido */}
-              <h3 className="text-xl font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors">
-                {doc.title}
-              </h3>
-              <p className="text-gray-500 text-sm leading-relaxed mb-8 flex-grow">
-                {doc.description}
-              </p>
-
-              {/* Botón de Descarga */}
-              <a 
-                href={doc.fileUrl} 
-                download 
-                className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 bg-gray-50 border border-gray-200 px-4 py-3 rounded-lg hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all w-full justify-center md:w-auto md:justify-start group/btn"
-              >
-                <Download01Icon size={18} />
-                <span>Descargar PDF</span>
-                <span className="opacity-0 -translate-x-2 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all text-xs text-gray-400 group-hover/btn:text-white/70 ml-1">
-                   (2.4 MB)
-                </span>
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* --- FOOTER DE AYUDA --- */}
-      <div className="max-w-3xl mx-auto mt-20 text-center border-t border-gray-200 pt-10">
-        <p className="text-gray-500 text-sm">
-          ¿Tienes dudas sobre alguno de estos documentos? <br className="md:hidden"/>
-          <a href="/contact" className="text-blue-600 font-semibold hover:underline ml-1">
-            Contacta a nuestro equipo legal
-          </a>
-        </p>
-        <p className="text-gray-300 text-xs mt-4">
-          Última actualización: Febrero 2026
-        </p>
-      </div>
-
-    </div>
+          <p className="mt-16 text-neutral-600" data-reveal>
+            ¿Dudas sobre algún documento?{" "}
+            <Link href="/contact" className="font-semibold text-ink underline underline-offset-4">
+              Escríbenos
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+    </main>
   );
 }

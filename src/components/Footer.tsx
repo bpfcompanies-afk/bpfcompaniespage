@@ -6,21 +6,15 @@ export default function Footer() {
   const socials = site.socials.filter((s) => s.href);
 
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="border-t border-line bg-ink text-paper">
       <div className="mx-auto max-w-7xl px-5 pt-24 pb-10 sm:px-8">
         <div className="grid gap-16 border-b border-line pb-16 md:grid-cols-12">
           <div className="md:col-span-6">
             <p className="text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">
-              ¿Tienes una idea?
+              De un punto
               <br />
-              <span className="text-neutral-500">Empecemos por el punto.</span>
+              <span className="text-neutral-500">a un producto.</span>
             </p>
-            <Link
-              href="/contact"
-              className="mt-10 inline-block rounded-full bg-paper px-7 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-ink transition-opacity hover:opacity-80"
-            >
-              Cuéntanos tu idea
-            </Link>
           </div>
 
           <div className="md:col-span-3">

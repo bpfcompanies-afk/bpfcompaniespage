@@ -1,17 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { site } from "../../config/site";
+import { gemaModules } from "../../config/content";
 
-const gemaModules = [
-  "Activos fijos",
-  "Consumibles",
-  "Compras",
-  "Caja menor",
-  "IoT & sensores",
-  "Gestión médica",
-  "Formularios",
-  "Roles y seguridad",
-];
 
 const customPoints = [
   "Software web, apps móviles, cloud e IA",
@@ -24,14 +15,14 @@ export default function Paths() {
   return (
     <section id="caminos" className="bg-paper text-ink">
       <div className="mx-auto max-w-7xl px-5 py-28 sm:px-8 md:py-40">
-        <div className="mb-16 grid gap-6 md:mb-24 md:grid-cols-12">
+        <div className="mb-16 grid gap-6 md:mb-24 md:grid-cols-12" data-reveal>
           <p className="eyebrow text-neutral-500 md:col-span-4">Dos caminos</p>
           <h2 className="text-4xl font-semibold leading-[1] tracking-[-0.03em] text-balance md:col-span-8 md:text-6xl">
             Llega a tu producto por la ruta que te sirve.
           </h2>
         </div>
 
-        <div className="grid border border-ink md:grid-cols-2">
+        <div className="grid border border-ink md:grid-cols-2" data-reveal>
           {/* A — A la medida */}
           <article className="flex flex-col p-8 md:p-12">
             <div className="mb-12 flex items-center justify-between font-mono text-xs uppercase tracking-[0.2em]">
@@ -71,7 +62,7 @@ export default function Paths() {
               rápido y a bajo costo.
             </p>
             <ul className="mt-10 flex flex-wrap gap-2">
-              {gemaModules.map((m) => (
+              {gemaModules.map(({ name: m }) => (
                 <li key={m} className="rounded-full border border-neutral-700 px-4 py-1.5 font-mono text-xs">
                   {m}
                 </li>
@@ -84,14 +75,14 @@ export default function Paths() {
               Cada módulo nuevo se suma a GEMA y queda disponible en la plataforma. Por eso cuesta menos,
               y GEMA mejora para todos.
             </p>
-            <a
-              href={site.gema.site}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-auto inline-flex items-center gap-3 pt-12 font-mono text-xs uppercase tracking-[0.2em]"
-            >
-              Conocer GEMA <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            <div className="mt-auto flex flex-wrap gap-x-8 gap-y-3 pt-12 font-mono text-xs uppercase tracking-[0.2em]">
+              <Link href="/gema" className="group inline-flex items-center gap-3">
+                Conocer GEMA <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a href={site.gema.site} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 text-neutral-400 hover:text-paper">
+                Sitio de GEMA <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
           </article>
         </div>
       </div>

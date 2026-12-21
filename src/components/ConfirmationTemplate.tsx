@@ -31,6 +31,7 @@ export const ConfirmationTemplate: React.FC<Readonly<ConfirmationTemplateProps>>
           
           {/* Logo Centrado */}
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- los correos necesitan <img> plano */}
             <img 
               src={logoUrl} 
               alt="BPFCompanies Logo" 

@@ -20,6 +20,11 @@ export default function Navbar() {
 
   return (
     <>
+      {/* Franja desenfocada detrás de la barra para que el contenido no se cruce con los enlaces */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 h-24 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
+      />
       {/* mix-blend-difference: la barra se ve blanca sobre negro y negra sobre blanco */}
       <header className="fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
         <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">

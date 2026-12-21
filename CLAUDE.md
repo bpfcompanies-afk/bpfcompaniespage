@@ -15,40 +15,42 @@ There are no tests configured in this project.
 
 ## Architecture
 
-This is a **Next.js 16 App Router** project (TypeScript + Tailwind CSS v4) for BpfCompanies — a Colombian software agency landing site.
+This is a **Next.js 16 App Router** project (TypeScript + Tailwind CSS v4) for BpfCompanies, a Colombian software agency landing site. The site is in Spanish.
 
 ### Path aliases
 
-`tsconfig.json` maps `@/*` to the project root (`./*`), not to `src/`. This means:
-- UI components live in `components/ui/` and are imported as `@/components/ui/button`
-- App-specific components live in `src/components/` and are imported as `@/src/components/Navbar`
+`tsconfig.json` maps `@/*` to the project root (`./*`), not to `src/`. App code is imported as `@/src/...` (e.g. `@/src/components/PageHero`).
 
-### Pages (App Router)
+### Content and config (edit here first)
 
-All pages are under `src/app/`:
-- `/` — `src/app/page.tsx`: Main landing page. Contains `ContactPage` as a **nested function component** inside the `Home` export — both the carousel logic and the contact form live in the same file.
-- `/services` — `src/app/services/page.tsx`: Service catalog with a modal overlay for details.
-- `/about` — `src/app/about/page.tsx`
-- `/contact` — `src/app/contact/page.tsx`: Standalone contact page with FAQ section.
-- `/legales` — `src/app/legales/page.tsx`: Terms and conditions.
-- `/api/send` — `src/app/api/send/route.ts`: POST endpoint that sends two emails via Resend (one to the business, one confirmation to the lead).
+- `src/config/site.ts`: company data (contact, WhatsApp, numbers such as projects and `since`, industries), social links (an empty `href` hides the link), GEMA URLs, nav `routes` and the contact form's `serviceOptions`.
+- `src/config/content.ts`: services, process steps, redacted NDA projects, GEMA modules and plans, principles and FAQs. Pages read from here instead of hardcoding copy.
 
-### Layout (`src/app/layout.tsx`)
+### Pages (`src/app/`)
 
-Every page is wrapped with `Navbar`, `WhatsAppBtn`, and `Footer` from `src/components/`.
+Pages are server components with their own `metadata`. Only interactive pieces are client components.
 
-### Email
+- `/`: `StoryHero` (pinned, scroll-driven GSAP story in which the logo assembles itself), then `Paths` (custom software vs GEMA), `ServicesList`, `Redacted` (NDA projects), `Process` and `ContactSection`.
+- `/services`: service chapters with a sticky `ServiceIndex`.
+- `/gema`: GEMA, BPF's own modular SaaS product.
+- `/about`, `/contact` (shared form + FAQ), `/legales` (PDFs in `public/docs`, with sizes read at build time).
+- `/api/send`: validates input (consent is required) and sends two emails with Resend `batch.send` (a lead notification to `site.contact.email` and a confirmation to the user). `RESEND_API_KEY` must be set in `.env.local`.
+- `sitemap.ts` and `robots.ts`.
 
-Email is sent using **Resend** (`resend` package). The API route at `src/app/api/send/route.ts` uses `resend.batch.send()` to dispatch:
-1. A lead notification to `gerencia@bpfcompanies.com` using `EmailTemplate`
-2. A confirmation to the user using `ConfirmationTemplate`
+### Components (`src/components/`)
 
-The `RESEND_API_KEY` environment variable must be set in `.env.local`.
+- The layout wraps every page with `Navbar` (uses `mix-blend-difference`, so it adapts to black or white sections), `WhatsAppBtn`, `Footer` and `ScrollReveal`.
+- `ScrollReveal` animates any element with a `data-reveal` attribute on scroll. Use it instead of writing per-component reveal code.
+- Shared pieces: `PageHero`, `SectionHeader`, `Process`, `ContactForm` (`tone="dark" | "light"`), and `Logo` (the monogram rebuilt as SVG parts; `logoParts` is reused by `StoryHero`).
+- `components/ui/` holds legacy shadcn primitives that are currently unused.
 
-### Shared UI components
+### Design system
 
-Generic primitives (`Button`, `Input`, `Textarea`, `Label`, `Card`) live in `components/ui/` (shadcn/ui style, using `class-variance-authority` + `tailwind-merge`). These are separate from page-specific components in `src/components/`.
+- Black and white only, with no accent color. Tokens live in `src/app/globals.css`: `ink` (#0a0a0a), `paper` (#fafaf9) and `line`. Sections alternate `bg-ink` and `bg-paper`.
+- Type is Geist (headings with tight tracking) and Geist Mono (labels; there is an `.eyebrow` utility).
+- Graphics come from the logo's geometry (circles and straight lines). No gradients, blobs or stock photos.
+- Animation uses GSAP + ScrollTrigger through `useGSAP`. Always provide a `prefers-reduced-motion` path through `gsap.matchMedia()`.
 
-### Styling
+### Content constraints
 
-Tailwind CSS v4 via `@tailwindcss/postcss`. Global styles in `src/app/globals.css`. The site uses a consistent animated background (floating code symbols + SVG wave) defined inline per page — each page duplicates this pattern rather than sharing it.
+Client projects are under NDA: never add client names or detailed case studies, only industry-level, redacted mentions.
