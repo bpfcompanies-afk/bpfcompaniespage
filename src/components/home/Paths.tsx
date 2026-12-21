@@ -13,7 +13,7 @@ const customPoints = [
 
 export default function Paths() {
   return (
-    <section id="caminos" className="bg-paper text-ink">
+    <section id="caminos" className="border-t border-neutral-300 bg-paper text-ink">
       <div className="mx-auto max-w-7xl px-5 py-28 sm:px-8 md:py-40">
         <div className="mb-16 grid gap-6 md:mb-24 md:grid-cols-12" data-reveal>
           <p className="eyebrow text-neutral-500 md:col-span-4">Dos caminos</p>

@@ -70,18 +70,22 @@ export const process = [
   {
     title: "Descubrimiento",
     text: "Entendemos tu negocio y el problema real. Si el proyecto es confidencial, firmamos un NDA antes de empezar.",
+    outputs: ["NDA", "Brief", "Objetivos"],
   },
   {
     title: "Diseño y arquitectura",
     text: "Definimos alcance, prototipos y la base técnica. Sabes qué se construye, en qué orden y cuánto cuesta.",
+    outputs: ["Prototipo", "Arquitectura", "Cronograma"],
   },
   {
     title: "Sprints de 2 semanas",
     text: "Avances funcionales que puedes probar cada dos semanas. Sin cajas negras.",
+    outputs: ["Demo quincenal", "Pruebas", "Feedback"],
   },
   {
     title: "Lanzamiento y evolución",
     text: "Despliegue seguro, capacitación y soporte post-lanzamiento incluido.",
+    outputs: ["Producción", "Capacitación", "Soporte"],
   },
 ];
 
