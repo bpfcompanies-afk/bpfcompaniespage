@@ -1,68 +1,16 @@
 "use client";
 
-import { useState } from "react"; // IMPORTANTE: Importar useState
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import ContactForm from "@/src/components/ContactForm";
 import { 
   Mail, 
   MapPin, 
   Phone, 
-  Send, 
   MessageSquare, 
   CheckCircle2,
   HelpCircle,
-  Loader2 // Icono para carga
 } from "lucide-react";
 
 export default function ContactPage() {
-  // 1. ESTADO DEL FORMULARIO
-  const [formData, setFormData] = useState({
-    name: "",
-    company: "",
-    email: "",
-    service: "Desarrollo de Software a Medida", // Valor por defecto
-    message: ""
-  });
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // 2. MANEJAR CAMBIOS EN LOS INPUTS
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { id, value } = e.target;
-    // Usamos 'id' para identificar el campo, excepto en el select que usaremos 'name' si no tiene id compatible
-    setFormData((prev) => ({
-      ...prev,
-      [id]: value
-    }));
-  };
-
-  // 3. FUNCIÓN DE ENVÍO
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        alert('¡Mensaje enviado con éxito! Nos pondremos en contacto pronto.');
-        setFormData({ name: "", company: "", email: "", service: "Desarrollo de Software a Medida", message: "" });
-      } else {
-        alert('Hubo un error al enviar el mensaje. Por favor intenta de nuevo.');
-      }
-    } catch (error) {
-      console.error(error);
-      alert('Error de conexión.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Datos de FAQ
   const faqs = [
     {
@@ -180,94 +128,9 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* COLUMNA DERECHA: Formulario CON LOGICA */}
-          <div className="bg-white dark:bg-gray-900 p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 relative">
-            <div className="absolute top-0 right-0 p-6 opacity-10">
-               <Send className="w-24 h-24 text-blue-600 rotate-12" />
-            </div>
-            
-            <h2 className="text-2xl font-bold mb-2 dark:text-white">Envíanos un mensaje</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-8 text-sm">Los campos marcados con * son obligatorios</p>
-
-            <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium dark:text-gray-300">Nombre *</label>
-                  <Input 
-                    id="name" 
-                    value={formData.name} 
-                    onChange={handleChange} 
-                    placeholder="Juan Pérez" 
-                    required 
-                    className="bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="company" className="text-sm font-medium dark:text-gray-300">Empresa</label>
-                  <Input 
-                    id="company" 
-                    value={formData.company} 
-                    onChange={handleChange} 
-                    placeholder="Tu Startup S.A.S" 
-                    className="bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700" 
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="email" className="text-sm font-medium dark:text-gray-300">Email *</label>
-                <Input 
-                    id="email" 
-                    type="email" 
-                    value={formData.email} 
-                    onChange={handleChange} 
-                    placeholder="juan@empresa.com" 
-                    required 
-                    className="bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700" 
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="service" className="text-sm font-medium dark:text-gray-300">Servicio de interés</label>
-                <select 
-                    id="service"
-                    value={formData.service}
-                    onChange={handleChange}
-                    className="flex h-10 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  <option>Desarrollo de Software a Medida</option>
-                  <option>Aplicación Móvil</option>
-                  <option>Inteligencia Artificial</option>
-                  <option>Staff Augmentation</option>
-                  <option>Consultoría / Otro</option>
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-medium dark:text-gray-300">Cuéntanos sobre tu proyecto *</label>
-                <Textarea 
-                  id="message" 
-                  value={formData.message} 
-                  onChange={handleChange} 
-                  required
-                  placeholder="Detalles, presupuesto estimado, plazos..." 
-                  className="min-h-[120px] bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                />
-              </div>
-
-              <Button 
-                type="submit" 
-                size="lg" 
-                disabled={isSubmitting}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 text-lg"
-              >
-                {isSubmitting ? (
-                    <>Enviando... <Loader2 className="ml-2 w-4 h-4 animate-spin" /></>
-                ) : (
-                    <>Enviar Solicitud <Send className="ml-2 w-4 h-4" /></>
-                )}
-              </Button>
-            </form>
+          {/* COLUMNA DERECHA: formulario compartido */}
+          <div className="bg-white p-8 md:p-10 border border-gray-200">
+            <ContactForm tone="light" />
           </div>
         </div>
 
