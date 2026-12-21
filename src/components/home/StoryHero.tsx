@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { useGSAP } from "@gsap/react";
 import { LOGO_VIEWBOX, logoParts as p } from "../Logo";
 import { site } from "../../config/site";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger, DrawSVGPlugin);
 
 const chapters = [
   {
@@ -63,6 +64,17 @@ const guides = [
 
 const hidden = { opacity: 0, visibility: "hidden" as const };
 
+// Anillo como trazo explícito: empieza en las 12 y avanza en sentido horario
+// (sweep-flag = 1), para que el barrido siempre vaya a favor de las manecillas.
+const ringPath = ({ cx, cy, r }: { cx: number; cy: number; r: number }) =>
+  `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r}`;
+
+const rings = [
+  { id: "top", ...p.ringTop },
+  { id: "right", ...p.ringRight },
+  { id: "bottom", ...p.ringBottom },
+] as const;
+
 export default function StoryHero() {
   const root = useRef<HTMLElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
@@ -77,7 +89,8 @@ export default function StoryHero() {
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set(captions, { autoAlpha: 0 });
         gsap.set(captions[captions.length - 1], { autoAlpha: 1 });
-        gsap.set(q("[data-ring]"), { strokeDashoffset: 0, strokeDasharray: "none", autoAlpha: 1 });
+        gsap.set(q("[data-ring]"), { autoAlpha: 0 });
+        gsap.set(q("[data-ring-solid]"), { autoAlpha: 1 });
         gsap.set(q("[data-fill]"), { opacity: 1 });
         gsap.set(q("[data-outline], [data-guide], [data-dot], [data-code], [data-frame], [data-hint]"), { autoAlpha: 0 });
         gsap.set(q("[data-progress]"), { scaleX: 1 });
@@ -109,6 +122,16 @@ export default function StoryHero() {
             },
           });
 
+          // Anillos sin dibujar; el barrido los revela
+          gsap.set(q("[data-ring]"), { drawSVG: "0% 0%", autoAlpha: 1 });
+
+          // Barrido horario de un anillo; al cerrarlo se cambia por el círculo sólido (sin costura)
+          const sweep = (id: string, at: string, duration: number) => {
+            tl.fromTo(q(`[data-ring='${id}']`), { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration, ease: "power1.inOut" }, at)
+              .set(q(`[data-ring-solid='${id}']`), { autoAlpha: 1 }, ">")
+              .set(q(`[data-ring='${id}']`), { autoAlpha: 0 }, "<");
+          };
+
           const swap = (from: number, to: number, at: string) => {
             tl.to(captions[from], { autoAlpha: 0, y: -40, duration: 0.5 }, at).fromTo(
               captions[to],
@@ -125,15 +148,14 @@ export default function StoryHero() {
           tl.to(q("[data-hint]"), { autoAlpha: 0, duration: 0.3 }, "c1");
           swap(0, 1, "c1");
           tl.fromTo(q("[data-dot]"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: 0.4 }, "c1+=0.2")
-            .to(q("[data-ring='top']"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.9 }, "c1+=0.6")
-            .to(q("[data-dot]"), { scale: 0, autoAlpha: 0, duration: 0.4 }, "c1+=1")
-            .set(q("[data-ring='top']"), { strokeDasharray: "none" }, "c1+=1.5");
+            .to(q("[data-dot]"), { scale: 0, autoAlpha: 0, duration: 0.4 }, "c1+=1");
+          sweep("top", "c1+=0.6", 0.9);
 
           // 01 → 02: guías y contornos de la F
           tl.addLabel("c2", 2.2);
           swap(1, 2, "c2");
-          tl.to(q("[data-guide]"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08 }, "c2")
-            .to(q("[data-outline]"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.9, stagger: 0.15 }, "c2+=0.3");
+          tl.fromTo(q("[data-guide]"), { drawSVG: "0% 0%", autoAlpha: 1 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.8, stagger: 0.08 }, "c2")
+            .fromTo(q("[data-outline]"), { drawSVG: "0% 0%", autoAlpha: 1 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.9, stagger: 0.15 }, "c2+=0.3");
 
           // 02 → 03: el código se escribe y la F se vuelve sólida
           tl.addLabel("c3", 4);
@@ -148,10 +170,9 @@ export default function StoryHero() {
           swap(3, 4, "c4");
           tl.to(q("[data-code]"), { autoAlpha: 0, x: -20, duration: 0.4 }, "c4")
             .to(q("[data-guide]"), { autoAlpha: 0, duration: 0.5 }, "c4")
-            .to(q("[data-ring='right']"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.7 }, "c4+=0.2")
-            .to(q("[data-ring='bottom']"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.7 }, "c4+=0.5")
-            .fromTo(q("[data-frame]"), { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.6 }, "c4+=0.4")
-            .set(q("[data-ring='right'], [data-ring='bottom']"), { strokeDasharray: "none" }, "c4+=1.25");
+            .fromTo(q("[data-frame]"), { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.6 }, "c4+=0.4");
+          sweep("right", "c4+=0.2", 0.8);
+          sweep("bottom", "c4+=0.5", 0.8);
 
           // 04 → 05: el monograma completo, cifras y CTA
           tl.addLabel("c5", 7.8);
@@ -196,21 +217,24 @@ export default function StoryHero() {
             <svg viewBox={LOGO_VIEWBOX} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
               <g stroke="currentColor" strokeWidth={1.5} fill="none" className="text-neutral-700">
                 {guides.map((d) => (
-                  <path key={d} d={d} data-guide pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={hidden} />
+                  <path key={d} d={d} data-guide style={hidden} />
                 ))}
               </g>
 
               <circle data-dot cx={p.ringTop.cx} cy={p.ringTop.cy} r={22} fill="currentColor" style={hidden} />
 
               <g fill="none" stroke="currentColor" strokeWidth={p.ringStroke}>
-                <circle data-ring="top" {...p.ringTop} pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={hidden} transform={`rotate(-90 ${p.ringTop.cx} ${p.ringTop.cy})`} />
-                <circle data-ring="right" {...p.ringRight} pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={hidden} transform={`rotate(-90 ${p.ringRight.cx} ${p.ringRight.cy})`} />
-                <circle data-ring="bottom" {...p.ringBottom} pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={hidden} transform={`rotate(90 ${p.ringBottom.cx} ${p.ringBottom.cy})`} />
+                {rings.map(({ id, cx, cy, r }) => (
+                  <g key={id}>
+                    <path data-ring={id} d={ringPath({ cx, cy, r })} style={hidden} />
+                    <circle data-ring-solid={id} cx={cx} cy={cy} r={r} style={hidden} />
+                  </g>
+                ))}
               </g>
 
               <g fill="none" stroke="currentColor" strokeWidth={3}>
                 {[p.stem, p.topBar, p.midBar].map((r, i) => (
-                  <rect key={i} {...r} data-outline pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={hidden} />
+                  <rect key={i} {...r} data-outline style={hidden} />
                 ))}
               </g>
               <g fill="currentColor">
