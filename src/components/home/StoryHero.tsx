@@ -69,7 +69,7 @@ const hidden = { opacity: 0, visibility: "hidden" as const };
 type Fragment =
   | { kind: "ring"; cx: number; cy: number; r: number; w: number; dashed?: boolean; dim?: boolean }
   | { kind: "dot"; cx: number; cy: number; r: number; dim?: boolean }
-  | { kind: "line"; x1: number; y1: number; x2: number; y2: number; w: number; dim?: boolean };
+  | { kind: "line"; x1: number; y1: number; x2: number; y2: number; w: number; dashed?: boolean; dim?: boolean };
 
 const fragments: Fragment[] = [
   { kind: "ring", cx: 520, cy: 110, r: 34, w: 12 },
@@ -84,6 +84,12 @@ const fragments: Fragment[] = [
   { kind: "ring", cx: 90, cy: 250, r: 40, w: 6, dashed: true },
   { kind: "dot", cx: 340, cy: 400, r: 11 },
   { kind: "line", x1: 40, y1: 680, x2: 140, y2: 680, w: 10 },
+  { kind: "ring", cx: 600, cy: 300, r: 70, w: 4, dashed: true, dim: true },
+  { kind: "line", x1: 250, y1: 40, x2: 250, y2: 130, w: 6, dashed: true },
+  { kind: "ring", cx: 170, cy: 600, r: 18, w: 10 },
+  { kind: "line", x1: 380, y1: 520, x2: 480, y2: 520, w: 4, dashed: true, dim: true },
+  { kind: "dot", cx: 30, cy: 80, r: 7 },
+  { kind: "ring", cx: 460, cy: 450, r: 28, w: 14, dim: true },
 ];
 
 const fragmentCenter = (f: Fragment) =>
@@ -159,6 +165,80 @@ export default function StoryHero() {
             });
           });
 
+          // Desorden: cada pieza aparece y desaparece sin parar, en momentos al azar,
+          // con un efecto, tamaño y posición distintos en cada vuelta.
+          let alive = true;
+          const running = new Set<gsap.core.Timeline>();
+          const rand = gsap.utils.random;
+          const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+          const cycle = (life: SVGGElement, shape: SVGElement, f: Fragment, first: boolean) => {
+            if (!alive) return;
+            const drawable = f.kind !== "dot" && !f.dashed;
+            const appear = pick(drawable ? ["pop", "draw", "blink", "slide", "spin"] : ["pop", "blink", "slide", "spin"]);
+            const vanish = pick(["fade", "shrink", "blink", ...(drawable ? ["undraw"] : [])]);
+            const size = rand(0.45, 1.7);
+            const pos = { x: rand(-45, 45), y: rand(-45, 45) };
+
+            const tl = gsap.timeline({
+              delay: first ? rand(0, 1.6) : rand(0.1, 1.2),
+              onComplete: () => {
+                running.delete(tl);
+                cycle(life, shape, f, false);
+              },
+            });
+            running.add(tl);
+
+            tl.set(life, { ...pos, scale: size, rotation: 0, autoAlpha: 0 });
+            if (drawable) tl.set(shape, { drawSVG: "0% 100%" });
+
+            switch (appear) {
+              case "pop":
+                tl.fromTo(life, { scale: 0 }, { scale: size, autoAlpha: 1, duration: rand(0.3, 0.6), ease: "back.out(3)" });
+                break;
+              case "draw":
+                tl.set(life, { autoAlpha: 1 }).fromTo(shape, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration: rand(0.5, 1), ease: "power2.inOut" });
+                break;
+              case "blink":
+                tl.to(life, { autoAlpha: 1, duration: 0.09, ease: "steps(1)", repeat: 5, yoyo: true }).set(life, { autoAlpha: 1 });
+                break;
+              case "slide":
+                tl.fromTo(
+                  life,
+                  { x: pos.x + rand(-80, 80), y: pos.y + rand(-80, 80) },
+                  { ...pos, autoAlpha: 1, duration: rand(0.6, 1.1), ease: "power3.out" }
+                );
+                break;
+              case "spin":
+                tl.fromTo(life, { rotation: rand(-180, 180), scale: size * 0.3 }, { rotation: 0, scale: size, autoAlpha: 1, duration: rand(0.6, 1), ease: "power3.out" });
+                break;
+            }
+
+            tl.to({}, { duration: rand(0.8, 3) });
+
+            switch (vanish) {
+              case "fade":
+                tl.to(life, { autoAlpha: 0, duration: rand(0.3, 0.7) });
+                break;
+              case "shrink":
+                tl.to(life, { scale: 0, autoAlpha: 0, duration: rand(0.25, 0.5), ease: "back.in(2)" });
+                break;
+              case "blink":
+                tl.to(life, { autoAlpha: 0, duration: 0.08, ease: "steps(1)", repeat: 3, yoyo: true }).set(life, { autoAlpha: 0 });
+                break;
+              case "undraw":
+                tl.to(shape, { drawSVG: "100% 100%", duration: rand(0.4, 0.8), ease: "power2.in" }).set(life, { autoAlpha: 0 });
+                break;
+            }
+          };
+
+          q("[data-life]").forEach((life: Element, i: number) => {
+            const f = fragments[i];
+            const c = fragmentCenter(f);
+            gsap.set(life, { svgOrigin: `${c.x} ${c.y}`, autoAlpha: 0 });
+            cycle(life as SVGGElement, life.querySelector("[data-shape]") as SVGElement, f, true);
+          });
+
           // Anillos sin dibujar; el barrido los revela
           gsap.set(q("[data-ring]"), { drawSVG: "0% 0%", autoAlpha: 1 });
 
@@ -230,6 +310,13 @@ export default function StoryHero() {
             .fromTo(q("[data-stat]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.4 }, "c5+=0.4");
 
           tl.to({}, { duration: 0.6 }); // respiro antes de soltar el pin
+
+          // Las vueltas del desorden se crean fuera del contexto: hay que matarlas a mano
+          return () => {
+            alive = false;
+            running.forEach((t) => t.kill());
+            running.clear();
+          };
         }
       );
     },
@@ -267,21 +354,34 @@ export default function StoryHero() {
                 {fragments.map((f, i) => (
                   <g key={i} data-float>
                     <g data-frag className={f.dim ? "text-neutral-600" : "text-paper"}>
-                      {f.kind === "ring" && (
-                        <circle
-                          cx={f.cx}
-                          cy={f.cy}
-                          r={f.r}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={f.w}
-                          strokeDasharray={f.dashed ? "6 16" : undefined}
-                        />
-                      )}
-                      {f.kind === "dot" && <circle cx={f.cx} cy={f.cy} r={f.r} fill="currentColor" />}
-                      {f.kind === "line" && (
-                        <line x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} stroke="currentColor" strokeWidth={f.w} strokeLinecap="round" />
-                      )}
+                      <g data-life style={hidden}>
+                        {f.kind === "ring" && (
+                          <circle
+                            data-shape
+                            cx={f.cx}
+                            cy={f.cy}
+                            r={f.r}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={f.w}
+                            strokeDasharray={f.dashed ? "6 16" : undefined}
+                          />
+                        )}
+                        {f.kind === "dot" && <circle data-shape cx={f.cx} cy={f.cy} r={f.r} fill="currentColor" />}
+                        {f.kind === "line" && (
+                          <line
+                            data-shape
+                            x1={f.x1}
+                            y1={f.y1}
+                            x2={f.x2}
+                            y2={f.y2}
+                            stroke="currentColor"
+                            strokeWidth={f.w}
+                            strokeLinecap="round"
+                            strokeDasharray={f.dashed ? "4 14" : undefined}
+                          />
+                        )}
+                      </g>
                     </g>
                   </g>
                 ))}
