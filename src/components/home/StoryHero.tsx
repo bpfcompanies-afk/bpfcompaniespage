@@ -64,6 +64,31 @@ const guides = [
 
 const hidden = { opacity: 0, visibility: "hidden" as const };
 
+// Capítulo 00: la idea en piezas sueltas (anillos, puntos y líneas del logo sin estructura).
+// En el capítulo 01 todas se juntan en el punto donde nace el primer anillo.
+type Fragment =
+  | { kind: "ring"; cx: number; cy: number; r: number; w: number; dashed?: boolean; dim?: boolean }
+  | { kind: "dot"; cx: number; cy: number; r: number; dim?: boolean }
+  | { kind: "line"; x1: number; y1: number; x2: number; y2: number; w: number; dim?: boolean };
+
+const fragments: Fragment[] = [
+  { kind: "ring", cx: 520, cy: 110, r: 34, w: 12 },
+  { kind: "dot", cx: 80, cy: 520, r: 14 },
+  { kind: "ring", cx: 300, cy: 610, r: 56, w: 6, dashed: true, dim: true },
+  { kind: "line", x1: 420, y1: 310, x2: 580, y2: 310, w: 14 },
+  { kind: "line", x1: 190, y1: 340, x2: 190, y2: 450, w: 14 },
+  { kind: "dot", cx: 610, cy: 480, r: 20 },
+  { kind: "ring", cx: 360, cy: 160, r: 22, w: 8, dim: true },
+  { kind: "dot", cx: 470, cy: 660, r: 9, dim: true },
+  { kind: "line", x1: 540, y1: 650, x2: 640, y2: 650, w: 8, dim: true },
+  { kind: "ring", cx: 90, cy: 250, r: 40, w: 6, dashed: true },
+  { kind: "dot", cx: 340, cy: 400, r: 11 },
+  { kind: "line", x1: 40, y1: 680, x2: 140, y2: 680, w: 10 },
+];
+
+const fragmentCenter = (f: Fragment) =>
+  f.kind === "line" ? { x: (f.x1 + f.x2) / 2, y: (f.y1 + f.y2) / 2 } : { x: f.cx, y: f.cy };
+
 // Anillo como trazo explícito: empieza en las 12 y avanza en sentido horario
 // (sweep-flag = 1), para que el barrido siempre vaya a favor de las manecillas.
 const ringPath = ({ cx, cy, r }: { cx: number; cy: number; r: number }) =>
@@ -92,7 +117,7 @@ export default function StoryHero() {
         gsap.set(q("[data-ring]"), { autoAlpha: 0 });
         gsap.set(q("[data-ring-solid]"), { autoAlpha: 1 });
         gsap.set(q("[data-fill]"), { opacity: 1 });
-        gsap.set(q("[data-outline], [data-guide], [data-dot], [data-code], [data-frame], [data-hint]"), { autoAlpha: 0 });
+        gsap.set(q("[data-outline], [data-guide], [data-dot], [data-code], [data-frame], [data-hint], [data-frags]"), { autoAlpha: 0 });
         gsap.set(q("[data-progress]"), { scaleX: 1 });
         if (counter.current) counter.current.textContent = "05";
       });
@@ -122,6 +147,18 @@ export default function StoryHero() {
             },
           });
 
+          // Piezas sueltas: flotan despacio mientras la idea "espera"
+          q("[data-float]").forEach((el: Element) => {
+            gsap.to(el, {
+              x: gsap.utils.random(-14, 14),
+              y: gsap.utils.random(-18, 18),
+              duration: gsap.utils.random(2.4, 4.2),
+              ease: "sine.inOut",
+              yoyo: true,
+              repeat: -1,
+            });
+          });
+
           // Anillos sin dibujar; el barrido los revela
           gsap.set(q("[data-ring]"), { drawSVG: "0% 0%", autoAlpha: 1 });
 
@@ -147,6 +184,16 @@ export default function StoryHero() {
           tl.addLabel("c1", 0.4);
           tl.to(q("[data-hint]"), { autoAlpha: 0, duration: 0.3 }, "c1");
           swap(0, 1, "c1");
+          // Las piezas sueltas convergen en el punto
+          q("[data-frag]").forEach((el: Element, i: number) => {
+            const f = fragments[i];
+            const c = fragmentCenter(f);
+            tl.to(
+              el,
+              { x: p.ringTop.cx - c.x, y: p.ringTop.cy - c.y, scale: 0.2, transformOrigin: "50% 50%", autoAlpha: 0, duration: 0.5, ease: "power2.in" },
+              `c1+=${(i % 6) * 0.03}`
+            );
+          });
           tl.fromTo(q("[data-dot]"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, autoAlpha: 1, duration: 0.4 }, "c1+=0.2")
             .to(q("[data-dot]"), { scale: 0, autoAlpha: 0, duration: 0.4 }, "c1+=1");
           sweep("top", "c1+=0.6", 0.9);
@@ -154,8 +201,9 @@ export default function StoryHero() {
           // 01 → 02: guías y contornos de la F
           tl.addLabel("c2", 2.2);
           swap(1, 2, "c2");
-          tl.fromTo(q("[data-guide]"), { drawSVG: "0% 0%", autoAlpha: 1 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.8, stagger: 0.08 }, "c2")
-            .fromTo(q("[data-outline]"), { drawSVG: "0% 0%", autoAlpha: 1 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.9, stagger: 0.15 }, "c2+=0.3");
+          // Arrancan invisibles: un trazo de longitud 0 todavía puede dejar marcas en pantalla
+          tl.fromTo(q("[data-guide]"), { drawSVG: "0% 0%", autoAlpha: 0 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.8, stagger: 0.08 }, "c2")
+            .fromTo(q("[data-outline]"), { drawSVG: "0% 0%", autoAlpha: 0 }, { drawSVG: "0% 100%", autoAlpha: 1, duration: 0.9, stagger: 0.15 }, "c2+=0.3");
 
           // 02 → 03: el código se escribe y la F se vuelve sólida
           tl.addLabel("c3", 4);
@@ -215,6 +263,30 @@ export default function StoryHero() {
             </div>
 
             <svg viewBox={LOGO_VIEWBOX} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+              <g data-frags>
+                {fragments.map((f, i) => (
+                  <g key={i} data-float>
+                    <g data-frag className={f.dim ? "text-neutral-600" : "text-paper"}>
+                      {f.kind === "ring" && (
+                        <circle
+                          cx={f.cx}
+                          cy={f.cy}
+                          r={f.r}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={f.w}
+                          strokeDasharray={f.dashed ? "6 16" : undefined}
+                        />
+                      )}
+                      {f.kind === "dot" && <circle cx={f.cx} cy={f.cy} r={f.r} fill="currentColor" />}
+                      {f.kind === "line" && (
+                        <line x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} stroke="currentColor" strokeWidth={f.w} strokeLinecap="round" />
+                      )}
+                    </g>
+                  </g>
+                ))}
+              </g>
+
               <g stroke="currentColor" strokeWidth={1.5} fill="none" className="text-neutral-700">
                 {guides.map((d) => (
                   <path key={d} d={d} data-guide style={hidden} />
