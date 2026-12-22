@@ -97,6 +97,10 @@ export const redactedProjects = [
   { industry: "IoT", text: "Monitoreo en tiempo real de [sensores] en [planta]" },
   { industry: "Robótica", text: "Software de control para [celdas] de [automatización]" },
   { industry: "Fintech", text: "App móvil de [billetera] para [usuarios] finales" },
+  { industry: "Salud", text: "Agenda y [telemedicina] para [pacientes] crónicos" },
+  { industry: "Retail", text: "Panel de [ventas] en tiempo real para [tiendas]" },
+  { industry: "IoT", text: "Trazabilidad de [flota] con [geolocalización]" },
+  { industry: "Robótica", text: "Visión artificial para [inspección] de [calidad]" },
 ];
 
 export const gemaModules = [
