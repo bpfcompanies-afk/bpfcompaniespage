@@ -44,17 +44,21 @@ function Movil() {
 }
 
 function Cloud() {
-  // Nube de anillos que despliega hacia tres nodos
+  // Una nube (un solo contorno) que despliega hacia tres servidores
   return (
     <>
-      <circle data-draw cx={150} cy={150} r={60} {...S} />
-      <circle data-draw cx={240} cy={130} r={75} {...S} />
-      <circle data-draw cx={300} cy={180} r={45} {...S} />
-      <line data-draw x1={90} y1={215} x2={330} y2={215} {...S} />
-      {[120, 200, 280].map((x) => (
+      <path
+        data-draw
+        d="M 95 220 A 48 48 0 0 1 128 140 A 72 72 0 0 1 266 132 A 55 55 0 0 1 305 220 Z"
+        {...S}
+        strokeLinejoin="round"
+      />
+      {[110, 200, 290].map((x) => (
         <g key={x}>
-          <line data-draw x1={x} y1={215} x2={x} y2={300} {...S} strokeWidth={3} />
-          <circle data-draw cx={x} cy={325} r={22} {...S} />
+          <line data-draw x1={x} y1={220} x2={x} y2={268} {...S} strokeWidth={3} />
+          <rect data-draw x={x - 36} y={268} width={72} height={56} rx={10} {...S} />
+          <line data-draw x1={x - 20} y1={296} x2={x + 4} y2={296} {...S} strokeWidth={4} />
+          <circle cx={x + 19} cy={296} r={6} fill="currentColor" />
         </g>
       ))}
     </>
@@ -83,18 +87,29 @@ function IA() {
   );
 }
 
+// Persona: cabeza (círculo) y hombros (medio círculo)
+function Person({ x, y, filled }: { x: number; y: number; filled: boolean }) {
+  const fill = filled ? "currentColor" : "var(--g-bg, none)";
+  return (
+    <g>
+      <circle data-draw cx={x} cy={y} r={20} {...S} strokeWidth={5} fill={fill} />
+      <path data-draw d={`M ${x - 34} ${y + 72} A 34 34 0 0 1 ${x + 34} ${y + 72} Z`} {...S} strokeWidth={5} fill={fill} />
+    </g>
+  );
+}
+
 function Staff() {
-  // Tu equipo (anillo) y los ingenieros que se suman a él
-  const members = [0, 72, 144, 216].map((deg) => {
-    const a = ((deg - 90) * Math.PI) / 180;
-    return { cx: 180 + Math.cos(a) * 110, cy: 210 + Math.sin(a) * 110 };
-  });
+  // Un solo equipo: tus personas (rellenas) y los ingenieros de BPF que se suman (contorno)
+  const mono = { fontFamily: "var(--font-geist-mono), monospace", fontSize: 13, letterSpacing: 3, fill: "currentColor" };
   return (
     <>
-      <circle data-draw cx={180} cy={210} r={110} {...S} strokeWidth={3} />
-      {members.map((m) => <circle key={`${m.cx}`} cx={m.cx} cy={m.cy} r={24} fill="currentColor" />)}
-      <line data-draw x1={360} y1={60} x2={300} y2={120} {...S} />
-      <circle data-draw cx={278} cy={143} r={24} {...S} />
+      <rect data-draw x={20} y={120} width={360} height={150} rx={24} {...S} fill="none" strokeWidth={3} />
+      {[70, 150, 230].map((x) => <Person key={x} x={x} y={165} filled />)}
+      <Person x={320} y={165} filled={false} />
+      {/* El que llega: entra al equipo desde arriba */}
+      <line x1={320} y1={40} x2={320} y2={112} {...S} strokeWidth={3} strokeDasharray="2 10" />
+      <text x={150} y={312} textAnchor="middle" {...mono} stroke="none">TU EQUIPO</text>
+      <text x={320} y={312} textAnchor="middle" {...mono} stroke="none">+ BPF</text>
     </>
   );
 }
