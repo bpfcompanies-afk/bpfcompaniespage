@@ -23,7 +23,7 @@ function Ideas() {
   // De un punto a un producto: punto → línea → anillo
   return (
     <>
-      <circle cx={60} cy={200} r={14} fill="currentColor" />
+      <circle data-pop cx={60} cy={200} r={14} fill="currentColor" />
       <line data-draw x1={60} y1={200} x2={180} y2={200} {...S} />
       <circle data-draw cx={270} cy={200} r={90} {...S} strokeWidth={24} />
     </>
@@ -99,7 +99,7 @@ function Staff() {
       {top.map((x) => <circle key={x} data-draw cx={x} cy={120} r={26} {...S} />)}
       <line data-draw x1={268} y1={120} x2={302} y2={120} {...S} />
       <line data-draw x1={285} y1={103} x2={285} y2={137} {...S} />
-      <circle cx={345} cy={120} r={29} fill="currentColor" />
+      <circle data-pop cx={345} cy={120} r={29} fill="currentColor" />
 
       {/* Igual */}
       <line data-draw x1={175} y1={195} x2={225} y2={195} {...S} />
@@ -108,7 +108,7 @@ function Staff() {
       {/* Después: un solo equipo */}
       <line data-draw x1={80} y1={290} x2={320} y2={290} {...S} strokeWidth={3} />
       {bottom.map((x) => <circle key={x} data-draw cx={x} cy={290} r={26} {...S} />)}
-      <circle cx={320} cy={290} r={29} fill="currentColor" />
+      <circle data-pop cx={320} cy={290} r={29} fill="currentColor" />
     </>
   );
 }

@@ -82,10 +82,15 @@ export default function ServiceStack() {
           // El gráfico se dibuja y el contenido entra al llegar la pantalla
           const draws = panel.querySelectorAll("[data-draw]");
           const items = panel.querySelectorAll("[data-in]");
-          gsap
+          const pops = panel.querySelectorAll("[data-pop]");
+          const enter = gsap
             .timeline({ scrollTrigger: { trigger: panel, start: "top 55%", toggleActions: "play none none reverse" } })
             .fromTo(items, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: "power3.out" }, 0)
             .fromTo(draws, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, 0.1);
+          // Los círculos rellenos crecen desde su centro cuando las líneas ya están
+          if (pops.length) {
+            enter.fromTo(pops, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.5, stagger: 0.1, ease: "back.out(2)" }, 0.7);
+          }
         });
       });
     },
