@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -24,11 +24,40 @@ export default function ServiceStack() {
   const counterNum = useRef<HTMLSpanElement>(null);
   const counterTitle = useRef<HTMLSpanElement>(null);
   const counterBar = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+
+  // Navegación lateral: lleva directo a la posición natural del servicio.
+  // Las pantallas fijadas viven dentro de un pin-spacer que conserva su lugar en el flujo.
+  const goTo = (i: number) => {
+    const panel = root.current?.querySelectorAll<HTMLElement>("[data-service]")[i];
+    if (!panel) return;
+    const anchor = panel.parentElement?.classList.contains("pin-spacer") ? panel.parentElement : panel;
+    const top = anchor.getBoundingClientRect().top + window.scrollY;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  };
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
+
+      // Estado de la navegación lateral (con y sin animaciones)
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top 60%",
+        end: "bottom 40%",
+        onToggle: (self) => setInView(self.isActive),
+      });
+      (q("[data-service]") as HTMLElement[]).forEach((panel, i) => {
+        ScrollTrigger.create({
+          trigger: panel,
+          start: "top 50%",
+          end: "bottom 50%",
+          onToggle: (self) => self.isActive && setActive(i),
+        });
+      });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const panels = q("[data-service]") as HTMLElement[];
@@ -114,7 +143,7 @@ export default function ServiceStack() {
           >
             <div
               data-inner
-              className="relative mx-auto grid w-full max-w-7xl origin-top gap-10 px-5 pt-28 pb-16 sm:px-8 md:grid-cols-12 md:items-center md:gap-8 md:pt-24 md:pb-12"
+              className="relative mx-auto grid w-full max-w-7xl origin-top gap-10 px-5 pt-28 pb-16 sm:px-8 md:grid-cols-12 md:items-center md:gap-8 md:pt-24 md:pr-20 md:pb-12 xl:pr-8"
             >
               <div className="md:col-span-7">
                 <div data-in className="flex items-end gap-6">
@@ -176,6 +205,43 @@ export default function ServiceStack() {
           </section>
         );
       })}
+
+      {/* Navegación lateral por puntos */}
+      <nav
+        aria-label="Servicios"
+        className={`fixed top-1/2 right-6 z-30 hidden -translate-y-1/2 text-white mix-blend-difference transition-opacity duration-300 md:block ${
+          inView ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <ol className="relative flex flex-col items-center gap-5">
+          <span className="absolute top-3 bottom-3 left-1/2 w-px -translate-x-1/2 bg-white/40" aria-hidden="true" />
+          {services.map((s, i) => {
+            const current = i === active;
+            return (
+              <li key={s.id} className="relative">
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={s.title}
+                  aria-current={current ? "step" : undefined}
+                  className="group relative flex h-8 w-8 items-center justify-center"
+                >
+                  <span
+                    className={`flex items-center justify-center rounded-full bg-white font-mono font-bold text-black transition-all duration-300 ${
+                      current ? "h-7 w-7 text-[10px]" : "h-2 w-2 text-[0px] group-hover:h-3 group-hover:w-3"
+                    }`}
+                  >
+                    {current ? i + 1 : ""}
+                  </span>
+                  <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.2em] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {s.title}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       {/* Contador fijo */}
       <div
