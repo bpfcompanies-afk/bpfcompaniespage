@@ -44,23 +44,24 @@ function Movil() {
 }
 
 function Cloud() {
-  // Una nube (un solo contorno) que despliega hacia tres servidores
+  // Nube hecha de anillos: se dibujan los cuatro y luego sus interiores (color de fondo)
+  // tapan los cruces, dejando solo el contorno exterior. Abajo, la línea base y tres nodos.
+  const puffs = [
+    { cx: 120, cy: 170, r: 50 },
+    { cx: 190, cy: 130, r: 70 },
+    { cx: 262, cy: 155, r: 58 },
+    { cx: 320, cy: 190, r: 34 },
+  ];
+  const nodes = [110, 200, 290];
   return (
     <>
-      <path
-        data-draw
-        d="M 95 220 A 48 48 0 0 1 128 140 A 72 72 0 0 1 266 132 A 55 55 0 0 1 305 220 Z"
-        {...S}
-        strokeLinejoin="round"
-      />
-      {[110, 200, 290].map((x) => (
-        <g key={x}>
-          <line data-draw x1={x} y1={220} x2={x} y2={268} {...S} strokeWidth={3} />
-          <rect data-draw x={x - 36} y={268} width={72} height={56} rx={10} {...S} />
-          <line data-draw x1={x - 20} y1={296} x2={x + 4} y2={296} {...S} strokeWidth={4} />
-          <circle cx={x + 19} cy={296} r={6} fill="currentColor" />
-        </g>
-      ))}
+      {puffs.map((p) => <circle key={p.cx} data-draw {...p} {...S} strokeWidth={12} fill="none" />)}
+      {puffs.map((p) => <circle key={`m-${p.cx}`} cx={p.cx} cy={p.cy} r={p.r - 6} fill="var(--g-bg)" />)}
+      {/* Corta la parte baja de los anillos para que la nube quede plana */}
+      <rect x={60} y={193} width={300} height={40} fill="var(--g-bg)" />
+      <line data-draw x1={74} y1={190} x2={354} y2={190} {...S} />
+      {nodes.map((x) => <line key={`l-${x}`} data-draw x1={x} y1={190} x2={x} y2={290} {...S} strokeWidth={3} />)}
+      {nodes.map((x) => <circle key={x} data-draw cx={x} cy={312} r={22} {...S} />)}
     </>
   );
 }
@@ -87,29 +88,27 @@ function IA() {
   );
 }
 
-// Persona: cabeza (círculo) y hombros (medio círculo)
-function Person({ x, y, filled }: { x: number; y: number; filled: boolean }) {
-  const fill = filled ? "currentColor" : "var(--g-bg, none)";
-  return (
-    <g>
-      <circle data-draw cx={x} cy={y} r={20} {...S} strokeWidth={5} fill={fill} />
-      <path data-draw d={`M ${x - 34} ${y + 72} A 34 34 0 0 1 ${x + 34} ${y + 72} Z`} {...S} strokeWidth={5} fill={fill} />
-    </g>
-  );
-}
-
 function Staff() {
-  // Un solo equipo: tus personas (rellenas) y los ingenieros de BPF que se suman (contorno)
-  const mono = { fontFamily: "var(--font-geist-mono), monospace", fontSize: 13, letterSpacing: 3, fill: "currentColor" };
+  // Tu equipo (anillos) + un ingeniero de BPF (círculo lleno) = un solo equipo conectado
+  const top = [60, 140, 220];
+  const bottom = [80, 160, 240];
   return (
     <>
-      <rect data-draw x={20} y={120} width={360} height={150} rx={24} {...S} fill="none" strokeWidth={3} />
-      {[70, 150, 230].map((x) => <Person key={x} x={x} y={165} filled />)}
-      <Person x={320} y={165} filled={false} />
-      {/* El que llega: entra al equipo desde arriba */}
-      <line x1={320} y1={40} x2={320} y2={112} {...S} strokeWidth={3} strokeDasharray="2 10" />
-      <text x={150} y={312} textAnchor="middle" {...mono} stroke="none">TU EQUIPO</text>
-      <text x={320} y={312} textAnchor="middle" {...mono} stroke="none">+ BPF</text>
+      {/* Antes: tu equipo + BPF */}
+      <line data-draw x1={60} y1={120} x2={220} y2={120} {...S} strokeWidth={3} />
+      {top.map((x) => <circle key={x} data-draw cx={x} cy={120} r={26} {...S} />)}
+      <line data-draw x1={268} y1={120} x2={302} y2={120} {...S} />
+      <line data-draw x1={285} y1={103} x2={285} y2={137} {...S} />
+      <circle cx={345} cy={120} r={29} fill="currentColor" />
+
+      {/* Igual */}
+      <line data-draw x1={175} y1={195} x2={225} y2={195} {...S} />
+      <line data-draw x1={175} y1={213} x2={225} y2={213} {...S} />
+
+      {/* Después: un solo equipo */}
+      <line data-draw x1={80} y1={290} x2={320} y2={290} {...S} strokeWidth={3} />
+      {bottom.map((x) => <circle key={x} data-draw cx={x} cy={290} r={26} {...S} />)}
+      <circle cx={320} cy={290} r={29} fill="currentColor" />
     </>
   );
 }
