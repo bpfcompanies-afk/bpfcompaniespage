@@ -232,6 +232,19 @@ export default function StoryHero() {
             }
           };
 
+          // Los anillos punteados giran sin parar, cada uno a su velocidad y sentido
+          q("[data-life]").forEach((life: Element, i: number) => {
+            const f = fragments[i];
+            if (f.kind !== "ring" || !f.dashed) return;
+            gsap.to(life.querySelector("[data-shape]"), {
+              rotation: gsap.utils.random([-360, 360]),
+              svgOrigin: `${f.cx} ${f.cy}`,
+              duration: gsap.utils.random(5, 12),
+              ease: "none",
+              repeat: -1,
+            });
+          });
+
           q("[data-life]").forEach((life: Element, i: number) => {
             const f = fragments[i];
             const c = fragmentCenter(f);
