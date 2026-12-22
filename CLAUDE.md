@@ -31,7 +31,7 @@ This is a **Next.js 16 App Router** project (TypeScript + Tailwind CSS v4) for B
 Pages are server components with their own `metadata`. Only interactive pieces are client components.
 
 - `/`: `StoryHero` (pinned, scroll-driven GSAP story in which the logo assembles itself), then `Paths` (custom software vs GEMA), `ServicesList`, `Redacted` (NDA projects), `Process` and `ContactSection`.
-- `/services`: service chapters with a sticky `ServiceIndex`.
+- `/services`: `ServiceStack` (full-screen service panels that stack over each other, alternating paper/ink, each with a `ServiceGraphic`), then `Process` and the GEMA band.
 - `/gema`: GEMA, BPF's own modular SaaS product.
 - `/about`, `/contact` (shared form + FAQ), `/legales` (PDFs in `public/docs`, with sizes read at build time).
 - `/api/send`: validates input (consent is required) and sends two emails with Resend `batch.send` (a lead notification to `site.contact.email` and a confirmation to the user). `RESEND_API_KEY` must be set in `.env.local`.
