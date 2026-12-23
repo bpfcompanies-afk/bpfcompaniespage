@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import WhatsAppBtn from "../components/WhatsAppBtn";
 import Footer from "../components/Footer";
-
-const inter = Inter({ subsets: ['latin'] })
+import ScrollReveal from "../components/ScrollReveal";
+import { site } from "../config/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,23 +18,36 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'BpfCompanies', // Ejemplo: TechSolutions | Desarrollo Web Rápido
-  description: 'Ayudamos a empresas a escalar con tecnología...',
-}
+  metadataBase: new URL(site.url),
+  title: {
+    default: "BpfCompanies — De una idea a un producto",
+    template: "%s · BpfCompanies",
+  },
+  description: site.description,
+  openGraph: {
+    title: "BpfCompanies — De una idea a un producto",
+    description: site.description,
+    url: site.url,
+    siteName: site.name,
+    locale: "es_CO",
+    type: "website",
+  },
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
-      <body className={inter.className}>
+    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
         <Navbar />
         {children}
         <WhatsAppBtn />
-        <Footer/>
-        </body>
+        <Footer />
+        <ScrollReveal />
+      </body>
     </html>
-  )
+  );
 }
