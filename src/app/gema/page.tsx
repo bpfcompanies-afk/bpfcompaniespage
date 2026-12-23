@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import CountUp from "@/src/components/CountUp";
+import GemaMark from "@/src/components/gema/GemaMark";
 import PageHero from "@/src/components/PageHero";
 import SectionHeader from "@/src/components/SectionHeader";
 import { gemaModules, gemaPlans } from "@/src/config/content";
@@ -43,6 +44,7 @@ export default function GemaPage() {
         eyebrow="GEMA · Plataforma modular"
         title="Gestión sin caos. Módulos que encajan."
         intro="GEMA es nuestra plataforma de gestión. Cambia hojas de cálculo y procesos manuales por módulos conectados que funcionan como un solo sistema."
+        aside={<GemaMark />}
       >
         <div className="mt-12 flex flex-wrap gap-3">
           <a

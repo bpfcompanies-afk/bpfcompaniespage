@@ -46,7 +46,7 @@ Pages are server components with their own `metadata`. Only interactive pieces a
 
 ### Design system
 
-- Black and white only, with no accent color. Tokens live in `src/app/globals.css`: `ink` (#0a0a0a), `paper` (#fafaf9) and `line`. Sections alternate `bg-ink` and `bg-paper`.
+- Black and white only, with no accent color. The one exception is the GEMA icon (`public/gema-icon.png`), shown in its own brand colors in the `/gema` hero (`GemaMark`). Tokens live in `src/app/globals.css`: `ink` (#0a0a0a), `paper` (#fafaf9) and `line`. Sections alternate `bg-ink` and `bg-paper`.
 - Type is Geist (headings with tight tracking) and Geist Mono (labels; there is an `.eyebrow` utility).
 - Graphics come from the logo's geometry (circles and straight lines). No gradients, blobs or stock photos.
 - Animation uses GSAP + ScrollTrigger through `useGSAP`. Always provide a `prefers-reduced-motion` path through `gsap.matchMedia()`.
