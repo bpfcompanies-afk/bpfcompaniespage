@@ -17,7 +17,7 @@ export default function ContactSection({ heading = "h2" }: { heading?: "h1" | "h
           </p>
           <ul className="mt-12 space-y-4 font-mono text-sm">
             <li>
-              <a href={`mailto:${site.contact.email}`} className="hover:text-neutral-400">
+              <a href={`mailto:${site.contact.email}`} className="break-all hover:text-neutral-400">
                 {site.contact.email}
               </a>
             </li>

@@ -35,7 +35,7 @@ const workflow = [
 ];
 
 const numeral =
-  "block font-semibold leading-[0.8] tracking-[-0.06em] text-[clamp(6rem,24vh,15rem)] text-transparent [-webkit-text-stroke:1.5px_#0a0a0a]";
+  "block font-semibold leading-[0.8] tracking-[-0.06em] text-[clamp(4.5rem,18svh,15rem)] md:text-[clamp(6rem,24vh,15rem)] text-transparent [-webkit-text-stroke:1.5px_#0a0a0a]";
 
 /**
  * "Cómo trabajamos" contado en horizontal: la sección se fija y el scroll
@@ -236,18 +236,18 @@ export default function Process() {
           <article
             key={step.title}
             data-panel
-            className="grid w-[85vw] shrink-0 grid-rows-[1fr_auto_1fr] md:w-[55vw] motion-reduce:w-full motion-reduce:py-12"
+            className="grid w-[85vw] shrink-0 grid-rows-[minmax(0,2fr)_auto_minmax(0,3fr)] md:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] md:w-[55vw] motion-reduce:w-full motion-reduce:py-12"
           >
             <div className="self-end overflow-hidden px-5 sm:px-8" aria-hidden="true">
               <span data-num className={numeral}>0{i + 1}</span>
             </div>
-            <div className="my-8">
+            <div className="my-5 md:my-8">
               <Rail label={String(i + 1)} />
             </div>
             <div data-content className="max-w-md self-start px-5 sm:px-8">
-              <h3 className="text-3xl font-semibold tracking-tight md:text-5xl">{step.title}</h3>
-              <p data-detail className="mt-4 text-lg text-neutral-600">{step.text}</p>
-              <ul data-detail className="mt-6 flex flex-wrap gap-2">
+              <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl md:text-5xl">{step.title}</h3>
+              <p data-detail className="mt-3 text-base text-neutral-600 md:mt-4 md:text-lg">{step.text}</p>
+              <ul data-detail className="mt-4 flex flex-wrap gap-2 md:mt-6">
                 {step.outputs.map((o) => (
                   <li key={o} className="rounded-full border border-neutral-400 px-3 py-1 font-mono text-xs">
                     {o}
@@ -262,16 +262,16 @@ export default function Process() {
         <article
           data-panel
           data-last
-          className="grid w-[85vw] shrink-0 grid-rows-[1fr_auto_1fr] md:w-[62vw] motion-reduce:w-full motion-reduce:py-12"
+          className="grid w-[85vw] shrink-0 grid-rows-[minmax(0,2fr)_auto_minmax(0,3fr)] md:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] md:w-[62vw] motion-reduce:w-full motion-reduce:py-12"
         >
           <div className="self-end px-5 sm:px-8" aria-hidden="true">
             <span className={`${numeral} opacity-0`}>00</span>
           </div>
-          <div className="my-8">
+          <div className="my-5 md:my-8">
             <Rail label="●" last />
           </div>
           <div data-content className="self-start px-5 sm:px-8">
-            <h3 data-end-title className="inline-block text-3xl font-semibold tracking-tight md:text-5xl">¿Empezamos?</h3>
+            <h3 data-end-title className="inline-block text-2xl font-semibold tracking-tight sm:text-3xl md:text-5xl">¿Empezamos?</h3>
             <p data-detail className="mt-4 max-w-sm text-lg text-neutral-600">El primer paso es una conversación de 30 minutos.</p>
             <Link
               data-detail

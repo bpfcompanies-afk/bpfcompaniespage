@@ -35,7 +35,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <ul className="hidden items-center gap-10 md:flex">
+          <ul className="hidden items-center gap-10 lg:flex">
             {routes.map((route) => {
               const active = pathname === route.href;
               return (
@@ -59,7 +59,7 @@ export default function Navbar() {
 
           <Link
             href="/contact"
-            className="hidden rounded-full border border-current px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors hover:bg-white hover:text-black md:inline-block"
+            className="hidden rounded-full border border-current px-5 py-2.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors hover:bg-white hover:text-black lg:inline-block"
           >
             Hablemos
           </Link>
@@ -67,7 +67,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="md:hidden"
+            className="lg:hidden"
             aria-label="Abrir menú"
             aria-expanded={isOpen}
           >
@@ -78,7 +78,7 @@ export default function Navbar() {
 
       {/* Menú móvil a pantalla completa */}
       <div
-        className={`fixed inset-0 z-[60] flex flex-col bg-ink text-paper transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-[60] flex flex-col bg-ink text-paper transition-opacity duration-300 lg:hidden ${
           isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden={!isOpen}

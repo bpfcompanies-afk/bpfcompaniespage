@@ -44,7 +44,7 @@ export default function Footer() {
             <p className="eyebrow mb-6 text-neutral-500">Contacto</p>
             <ul className="space-y-3">
               <li>
-                <a href={`mailto:${site.contact.email}`} className="hover:text-neutral-400">
+                <a href={`mailto:${site.contact.email}`} className="break-all hover:text-neutral-400">
                   {site.contact.email}
                 </a>
               </li>

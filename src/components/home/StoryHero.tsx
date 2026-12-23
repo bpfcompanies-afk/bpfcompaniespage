@@ -354,10 +354,10 @@ export default function StoryHero() {
     <section ref={root} aria-label="De una idea a un producto" className="relative h-svh overflow-hidden bg-ink text-paper">
       <div className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.035]" />
 
-      <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 pb-16 sm:px-8 md:grid md:grid-cols-12 md:items-center md:gap-8 md:pt-20">
+      <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 pb-14 sm:px-8 md:grid md:grid-cols-12 md:items-center md:gap-8 md:pt-20 md:pb-16">
         {/* Figura: el logo se arma pieza por pieza */}
-        <div className="relative order-1 mx-auto flex h-[24svh] w-full items-center justify-center md:order-2 md:col-span-5 md:h-auto">
-          <div data-figure className="relative aspect-[680/762] h-full md:h-auto md:w-full md:max-w-[400px]">
+        <div className="relative order-2 mx-auto flex min-h-0 w-full flex-1 items-center justify-center py-6 md:order-2 md:col-span-5 md:h-auto md:flex-none md:py-0">
+          <div data-figure className="relative aspect-[680/762] h-full max-h-[34svh] md:h-auto md:max-h-none md:w-full md:max-w-[400px]">
             <div
               data-frame
               style={hidden}
@@ -458,21 +458,21 @@ export default function StoryHero() {
         </div>
 
         {/* Textos por capítulo, apilados en la misma celda */}
-        <div className="order-2 mt-auto grid md:order-1 md:col-span-7 md:mt-0">
+        <div className="order-1 grid md:order-1 md:col-span-7">
           {chapters.map((c, i) => {
             const Heading = i === 0 ? "h1" : "h2";
             return (
               <div key={c.tag} data-caption style={i === 0 ? undefined : hidden} className="[grid-area:1/1]">
-                <p className="eyebrow mb-5 text-neutral-500">{c.tag}</p>
+                <p className="eyebrow mb-3 text-neutral-500 md:mb-5">{c.tag}</p>
                 <Heading className="text-[clamp(2.5rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-balance">
                   {c.title}
                   {i === 0 && <span className="cursor-blink ml-1 inline-block w-[0.08em] bg-paper align-baseline">&nbsp;</span>}
                 </Heading>
-                {c.text && <p className="mt-6 max-w-md text-base text-neutral-400 md:text-lg">{c.text}</p>}
+                {c.text && <p className="mt-4 max-w-md text-base text-neutral-400 md:mt-6 md:text-lg">{c.text}</p>}
 
                 {i === chapters.length - 1 && (
-                  <div className="mt-8">
-                    <dl className="flex flex-wrap gap-x-8 gap-y-4 md:gap-x-10">
+                  <div className="mt-5 md:mt-8">
+                    <dl className="grid grid-cols-3 gap-x-4 md:flex md:flex-wrap md:gap-x-10 md:gap-y-4">
                       {[
                         { value: site.projects, prefix: "+", from: 0, label: "proyectos entregados" },
                         { value: site.since, prefix: "", from: 2000, label: "construyendo desde" },
@@ -484,20 +484,20 @@ export default function StoryHero() {
                             data-count={value}
                             data-from={from}
                             data-prefix={prefix}
-                            className="text-3xl font-semibold tabular-nums tracking-tight md:text-5xl"
+                            className="text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl md:text-5xl"
                           >
                             {prefix}
                             {value}
                           </dd>
-                          <dd className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">{label}</dd>
+                          <dd className="font-mono text-[9px] uppercase leading-snug tracking-[0.15em] text-neutral-500 md:text-[11px] md:tracking-[0.2em]">{label}</dd>
                         </div>
                       ))}
                     </dl>
-                    <div data-stat className="mt-6 flex flex-wrap gap-3 md:mt-8">
-                      <Link href="#contacto" className="rounded-full bg-paper px-5 py-3 md:px-7 md:py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-ink transition-opacity hover:opacity-80">
+                    <div data-stat className="mt-5 flex flex-wrap gap-2 md:mt-8 md:gap-3">
+                      <Link href="#contacto" className="rounded-full bg-paper px-4 py-2.5 md:px-7 md:py-3.5 font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] text-ink transition-opacity hover:opacity-80">
                         Cuéntanos tu idea
                       </Link>
-                      <Link href="#caminos" className="rounded-full border border-neutral-600 px-5 py-3 md:px-7 md:py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition-colors hover:border-paper">
+                      <Link href="#caminos" className="rounded-full border border-neutral-600 px-4 py-2.5 md:px-7 md:py-3.5 font-mono text-[10px] md:text-xs uppercase tracking-[0.2em] transition-colors hover:border-paper">
                         Elige tu camino
                       </Link>
                     </div>
