@@ -356,14 +356,14 @@ export default function StoryHero() {
 
       <div className="relative mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 pb-14 sm:px-8 md:grid md:grid-cols-12 md:items-center md:gap-8 md:pt-20 md:pb-16">
         {/* Figura: el logo se arma pieza por pieza */}
-        <div className="relative order-2 mx-auto flex min-h-0 w-full flex-1 items-center justify-center py-6 md:order-2 md:col-span-5 md:h-auto md:flex-none md:py-0">
-          <div data-figure className="relative aspect-[680/762] h-full max-h-[34svh] md:h-auto md:max-h-none md:w-full md:max-w-[400px]">
+        <div className="relative order-2 mx-auto flex min-h-0 w-full flex-1 items-center justify-center pt-12 pb-6 md:order-2 md:col-span-5 md:h-auto md:flex-none md:py-0">
+          <div data-figure className="relative aspect-[680/762] h-full max-h-[29svh] md:h-auto md:max-h-none md:w-full md:max-w-[400px]">
             <div
               data-frame
               style={hidden}
-              className="absolute -inset-[14%] border border-neutral-700"
+              className="absolute inset-x-[min(-22%,-3.5rem)] top-[min(-30%,-3rem)] bottom-[min(-16%,-1.5rem)] border border-neutral-700 md:-inset-[14%]"
             >
-              <div className="flex items-center justify-between border-b border-neutral-700 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+              <div className="flex items-center justify-between border-b border-neutral-700 px-3 py-2 font-mono text-[10px] uppercase whitespace-nowrap tracking-[0.12em] text-neutral-400 md:tracking-[0.2em]">
                 <span className="flex gap-1.5">
                   <i className="h-2 w-2 rounded-full border border-neutral-500" />
                   <i className="h-2 w-2 rounded-full border border-neutral-500" />
