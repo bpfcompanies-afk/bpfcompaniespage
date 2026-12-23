@@ -322,6 +322,20 @@ export default function StoryHero() {
             .to(q("[data-figure]"), { scale: desktop ? 1.08 : 1, duration: 0.8 }, "c5")
             .fromTo(q("[data-stat]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.4 }, "c5+=0.4");
 
+          // Las cifras cuentan ligadas al scroll (suben al bajar, bajan al volver)
+          q("[data-count]").forEach((el: Element, i: number) => {
+            const node = el as HTMLElement;
+            const to = Number(node.dataset.count);
+            const from = Number(node.dataset.from ?? 0);
+            const prefix = node.dataset.prefix ?? "";
+            const counter = { v: from };
+            const render = () => {
+              node.textContent = `${prefix}${Math.round(counter.v)}`;
+            };
+            render();
+            tl.to(counter, { v: to, duration: 1, ease: "power2.out", onUpdate: render }, `c5+=${0.4 + i * 0.12}`);
+          });
+
           tl.to({}, { duration: 0.6 }); // respiro antes de soltar el pin
 
           // Las vueltas del desorden se crean fuera del contexto: hay que matarlas a mano
@@ -460,13 +474,21 @@ export default function StoryHero() {
                   <div className="mt-8">
                     <dl className="flex flex-wrap gap-x-8 gap-y-4 md:gap-x-10">
                       {[
-                        [`+${site.projects}`, "proyectos entregados"],
-                        [String(site.since), "construyendo desde"],
-                        [String(site.industries.length), "industrias"],
-                      ].map(([value, label]) => (
+                        { value: site.projects, prefix: "+", from: 0, label: "proyectos entregados" },
+                        { value: site.since, prefix: "", from: 2000, label: "construyendo desde" },
+                        { value: site.industries.length, prefix: "", from: 0, label: "industrias" },
+                      ].map(({ value, prefix, from, label }) => (
                         <div key={label} data-stat>
                           <dt className="sr-only">{label}</dt>
-                          <dd className="text-3xl font-semibold tracking-tight md:text-5xl">{value}</dd>
+                          <dd
+                            data-count={value}
+                            data-from={from}
+                            data-prefix={prefix}
+                            className="text-3xl font-semibold tabular-nums tracking-tight md:text-5xl"
+                          >
+                            {prefix}
+                            {value}
+                          </dd>
                           <dd className="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">{label}</dd>
                         </div>
                       ))}

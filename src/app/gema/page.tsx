@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import CountUp from "@/src/components/CountUp";
 import PageHero from "@/src/components/PageHero";
 import SectionHeader from "@/src/components/SectionHeader";
 import { gemaModules, gemaPlans } from "@/src/config/content";
@@ -195,7 +196,8 @@ export default function GemaPage() {
           <p className="text-[clamp(3rem,10vw,9rem)] font-semibold leading-[0.9] tracking-[-0.05em]">
             ahora toma
             <br />
-            15 minutos.
+            {/* Cuenta hacia atrás desde 240 (4 horas) hasta 15 minutos */}
+            <CountUp value={15} from={240} duration={2.2} /> minutos.
           </p>
           <div className="mt-12 flex flex-wrap gap-3">
             <Link

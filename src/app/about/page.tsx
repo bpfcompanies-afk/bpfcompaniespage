@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CountUp from "@/src/components/CountUp";
 import PageHero from "@/src/components/PageHero";
 import SectionHeader from "@/src/components/SectionHeader";
 import Logo from "@/src/components/Logo";
@@ -32,13 +33,15 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
           <dl className="grid gap-10 border-y border-ink py-12 sm:grid-cols-3" data-reveal>
             {[
-              [`+${site.projects}`, "proyectos entregados"],
-              [String(site.since), "construyendo desde"],
-              [String(site.industries.length), "industrias"],
-            ].map(([value, label]) => (
+              { value: site.projects, prefix: "+", from: 0, label: "proyectos entregados" },
+              { value: site.since, prefix: "", from: 2000, label: "construyendo desde" },
+              { value: site.industries.length, prefix: "", from: 0, label: "industrias" },
+            ].map(({ value, prefix, from, label }) => (
               <div key={label}>
                 <dt className="sr-only">{label}</dt>
-                <dd className="text-6xl font-semibold tracking-[-0.04em] md:text-8xl">{value}</dd>
+                <dd className="text-6xl font-semibold tracking-[-0.04em] md:text-8xl">
+                  <CountUp value={value} from={from} prefix={prefix} />
+                </dd>
                 <dd className="mt-2 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">{label}</dd>
               </div>
             ))}
